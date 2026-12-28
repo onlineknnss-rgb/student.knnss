@@ -1,1 +1,9 @@
-
+*{box-sizing:border-box}body{margin:0;background:#fbf3f1;color:#3d1022;font-family:'Hind Siliguri',system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:12px 12px 90px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#6b1f3a;color:#fff;padding:14px;border-radius:16px;margin-bottom:12px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px #6b1f3a1a}
+input,button{font:inherit;border-radius:10px;padding:10px 12px}input{display:block;width:100%;margin-bottom:10px;border:1px solid #d9c3ca}
+button{border:0;background:#6b1f3a;color:#fff}header button{background:#ffffff26}
+.row{display:flex;justify-content:space-between;gap:12px}.err{color:#b00020}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px;background:#fff}
+nav button{flex:1;background:none;color:#3d1022}nav button.on{background:#6b1f3a;color:#fff}
