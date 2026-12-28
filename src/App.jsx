@@ -13,14 +13,16 @@ const Card=({children})=><div className="card">{children}</div>
 const Empty=()=><Card>এখনো কোনো তথ্য নেই।</Card>
 
 function Login(){
-  const [id,setId]=useState(''),[pass,setPass]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false)
+  const [show,setShow]=useState(false),[id,setId]=useState(''),[pass,setPass]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false)
   const submit=async e=>{e.preventDefault();setBusy(true);setErr('')
     try{await login(id,pass)}catch(x){setErr(x.message);setBusy(false)}}
   return <form className="card" onSubmit={submit}><h2>স্বাগতম</h2>
     <input className="field" placeholder="স্টুডেন্ট আইডি" value={id} onChange={e=>setId(e.target.value)} required/>
-    <input className="field" type="password" placeholder="পাসওয়ার্ড" value={pass} onChange={e=>setPass(e.target.value)} required/>
-    <p className="err">{err}</p><button className="pill primary" disabled={busy}>{busy?'যাচাই হচ্ছে…':'লগইন করো'}</button></form>
+    <input className="field" type={show?'text':'password'} placeholder="পাসওয়ার্ড" value={pass} onChange={e=>setPass(e.target.value)} required/>
+    <label><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/> পাসওয়ার্ড দেখাও</label><p className="err">{err}</p><button className="pill primary" disabled={busy}>{busy?'যাচাই হচ্ছে…':'লগইন করো'}</button></form>
 }
+const QUICK=[['notice','আমার নোটিশ','bell'],['att','উপস্থিতির তথ্য','cal'],['result','পরীক্ষার ফলাফল','award'],['profile','আমার প্রোফাইল','user'],['fee','বেতন ও ফি','wallet']]
+const greet=()=>{const h=+new Date().toLocaleString('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',hour12:false});return h<12?'সুপ্রভাত':h<17?'শুভ অপরাহ্ন':'শুভ সন্ধ্যা'}
 function Home({d,go}){
   const p=d.profile||{}, days=Object.values(d.attendance?.days||{}), total=days.filter(v=>v!=='V').length
   const rate=total?bn(Math.round(days.filter(v=>v==='P'||v==='L').length*100/total))+'%':'—'
@@ -28,9 +30,10 @@ function Home({d,go}){
   const stats=[['cal',rate,'উপস্থিতির হার','att'],['award',last?bn((+last.gpa||0).toFixed(2)):'—','সর্বশেষ GPA','result'],['bell',bn(arr(d.notices).length),'মোট নোটিশ','notice'],['wallet',d.fee?.due==null?'—':'৳'+bn(d.fee.due),'বকেয়া','fee']]
   return <><div className="card hero-card"><div className="hero-flex">
     {photo(p.photo)?<img className="hero-photo" src={photo(p.photo)} alt="" referrerPolicy="no-referrer"/>:<div className="hero-ini">{p.name?.charAt(0)}</div>}
-    <div><div>আসসালামু আলাইকুম</div><h2>{p.name}</h2><div>{CLS[p.classKey]} শ্রেণি{p.section&&' · শাখা '+p.section}</div>
+    <div><div>আসসালামু আলাইকুম · {greet()}</div><h2>{p.name}</h2><div>{CLS[p.classKey]} শ্রেণি{p.section&&' · শাখা '+p.section}</div>
     <div className="chips"><span className="chip">রোল: {bn(p.roll)}</span>{p.loginId&&<span className="chip">আইডি: {p.loginId}</span>}</div></div></div></div>
     <div className="stat-grid">{stats.map(([i,v,l,k])=><div className="stat" key={k} onClick={()=>go(k)}><div className="tile"><Icon n={i}/></div><h2>{v}</h2><div>{l}</div></div>)}</div>
+    <h3>দ্রুত প্রবেশ</h3><div className="quick">{QUICK.map(([k,t,i])=><button key={k} onClick={()=>go(k)}><span className="tile"><Icon n={i}/></span><b>{t}</b></button>)}</div><br/>
     <Card><h3>সাম্প্রতিক নোটিশ</h3>{arr(d.notices).slice(0,3).map((n,i)=><p className="line" key={i} onClick={()=>go('notice')}><b>{n.title}</b><small>{bn(n.date||'')}</small></p>)}</Card></>
 }
 const Notice=({d})=>arr(d.notices).length?arr(d.notices).map((n,i)=><Card key={i}><small>{bn(n.date||'')}</small><h3>{n.title}</h3><p>{n.details}</p>
@@ -76,10 +79,12 @@ export default function App(){
     try{setData(await loadOwn(u));setErr('');setTab('home')}catch(e){setErr(e.message);await logout()}
     setLoading(false)
   }),[])
+  const refresh=async()=>{try{setData(await loadOwn(auth.currentUser));setErr('')}catch{setErr('নতুন তথ্য আনা যায়নি।')}}
   const View=VIEWS[tab]
-  return <main className="wrap"><div className="card top"><img src={logo} alt="" width="46" height="46"/><b>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</b>{data&&<button className="pill primary" onClick={logout}>লগআউট</button>}</div>
+  return <main className="wrap"><small>কান্দাপাড়া, বাগেরহাট সদর, বাগেরহাট · স্থাপিত ১৯৪১ · <a href="https://knnss.vercel.app">মূল ওয়েবসাইট</a></small><div className="card top"><img src={logo} alt="" width="46" height="46"/><b>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</b>{data&&<button className="pill primary" onClick={logout}>লগআউট</button>}</div>
     {err&&<p>{err}</p>}
     {loading&&<Card>লোড হচ্ছে…</Card>}
     <div hidden={loading}>{data?<View d={data} go={setTab}/>:<Login/>}</div>
+    {data&&!loading&&<p><button className="pill ghost" onClick={refresh}>নতুন তথ্য আনো</button> {data.updatedAt&&<small>হালনাগাদ: {new Date(data.updatedAt).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka'})}</small>}</p>}
     {data&&<nav className="bottomnav">{TABS.map(([k,t,i])=><button key={k} className={k===tab?'on':''} onClick={()=>setTab(k)}><Icon n={i}/>{t}</button>)}</nav>}</main>
 }
