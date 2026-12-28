@@ -376,3 +376,5 @@ a{color:#70263F}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .line{display:flex;justify-content:space-between;gap:12px;margin:8px 0}
 .field{display:block;width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border-radius:14px;border:1px solid var(--line);font:inherit}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal .day{min-height:46px;border-radius:9px;background:#fff;font-size:13px}.cal .day small{display:block;font-size:9px}.cal .blank{background:none}.cal .dow{font-size:12px;font-weight:700}.cal .P{background:#d7f2df}.cal .A{background:#fbd9d9}.cal .L{background:#ffedc2}.cal .V{background:#dde6fb}
